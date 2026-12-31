@@ -66,6 +66,8 @@ jobs:
           cp "$apk" release/HoldFrame-Android12-LowRAM.apk
       - name: Install and launch on Android 12 emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
           api-level: 31
           arch: x86_64
@@ -113,8 +115,9 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "$test failed" }
           }
           foreach ($test in @("NativeInstallerUpdaterTest","ExportSupportTest","LassoTest")) {
-            & java -Djava.awt.headless=true -cp "build/classes;build/tests" ("dev.rectifydata.holdframe.windows." + $test)
-            if ($LASTEXITCODE -ne 0) { throw "$test failed" }
+            $javaArgs = @('-Djava.awt.headless=true', '-cp', 'build/classes;build/tests', ("dev.rectifydata.holdframe.windows." + $test))
+            & java @javaArgs
+            if ($LASTEXITCODE -ne 0) { throw "$test failed with exit code $LASTEXITCODE" }
           }
       - uses: actions/setup-python@v5
         with:
