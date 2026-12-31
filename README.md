@@ -20,9 +20,10 @@ long-held still image does not generate any duplicate PNG files or a video.
 - Copy one pose or an **ordered sequence of poses**, preserving each exposure's
   exact hold duration. Repeated pastes reference shared frozen drawings until an
   individual pose is edited (copy-on-write); image assets are stored once.
-- **HFM4** supports original vector strokes, editable text, compressed imported
-  raster images and separate nonembedded audio-file timeline references. Opens
-  older HFM1–HFM3 projects, and is portable between desktop and Android.
+- **HFM5** supports original vector strokes with per-point pen pressure,
+  editable text, compressed imported raster images, and separate nonembedded
+  audio-file timeline references. Opens older HFM1–HFM4 projects and is portable
+  between desktop and Android.
 - Up to one million exposure references per project (a safety bound, not one
   million image files). Real limits depend on device memory.
 - Fast indexed frame lookup for playback through projects with many exposures.
@@ -44,7 +45,7 @@ Build and UI instructions are in the respective platform branches. Shared core
 changes should be made on `main` first and then brought into both app branches.
 
 
-## v0.11 — precise split and selection, desktop shortcuts
+## Editing and timeline tools
 
 **Split at Playhead:** On Android, use Animate → More → Split at playhead or
 Ctrl+B with a hardware keyboard. On Windows/Linux, use Animate → Split or
@@ -74,4 +75,15 @@ Updates never use silent installation; projects should be backed up before repla
 
 ### Installer and compilation pipeline
 
-A push to `main` runs Android SDK 35 compilation and Android 12 emulator checks alongside the Java 17 desktop build. Once both pass, the two verified build outputs are published as one GitHub prerelease. Windows-specific CI also creates a visible NSIS installer and publishes that setup alongside its executable JAR as a separate prerelease. The Android updater asks before downloading and hands off installation to the system Package Installer; Android may require explicit approval of HoldFrame as an install source. Debug-signing changes may prevent installation over earlier APKs.
+A push to `main` runs the combined release pipeline: Android SDK 35 compilation,
+project-format and low-memory policy tests, APK signature checks, and an Android 12
+emulator launch; Windows desktop regression tests and a visible NSIS setup wizard;
+and Linux desktop tests plus a Debian package with its Java runtime bundled.
+GitHub publishes one combined prerelease only after all three platform builds pass.
+The `windows` branch also runs its own installer CI and uploads a Windows setup
+artifact for inspection; it does not create a competing release.
+
+The Android updater asks before downloading and hands installation to Android's
+visible Package Installer. Windows installs use the visible NSIS wizard; nothing
+installs silently. Debug-signing changes may prevent installation over earlier
+APKs, so projects should be backed up before replacing debug-signed builds.
