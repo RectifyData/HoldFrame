@@ -64,6 +64,12 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | grep "sdkVersion:'31'"
           mkdir -p release
           cp "$apk" release/HoldFrame-Android12-LowRAM.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: holdframe-android
+          path: release/HoldFrame-Android12-LowRAM.apk
+          if-no-files-found: error
+
       - name: Install and launch on Android 12 emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -83,12 +89,6 @@ jobs:
             adb shell am start -W -n dev.rectifydata.holdframe/.MainActivity
             sleep 5
             adb shell pidof dev.rectifydata.holdframe | grep -E '[0-9]'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: holdframe-android
-          path: release/HoldFrame-Android12-LowRAM.apk
-          if-no-files-found: error
-
   windows:
     name: Windows interactive EXE installer
     runs-on: windows-latest
